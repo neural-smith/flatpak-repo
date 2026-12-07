@@ -1,0 +1,30 @@
+# AetherPak multi-app configuration for neural-smith
+# https://aetherpak.org/
+#
+# Each entry here is an app published from this single repository.
+# Add future packages as new entries under `apps`.
+#
+# Print Creator is published as prebuilt Flatpak bundles from the
+# neural-smith/print-creator GitHub Releases. This file is automatically
+# updated by the print-creator release workflow via repository_dispatch.
+
+branding:
+  logo_url: "https://avatars.githubusercontent.com/u/353122529?s=512&v=4"
+  favicon_url: "https://avatars.githubusercontent.com/u/353122529?s=512&v=4"
+  accent_color: "#1e1e2e"
+  footer_text: "© Neural Smith · Open-source tools"
+
+apps:
+  - id: org.neural_smith.PrintCreator
+    branch: stable
+    remote_name: neural-smith
+    runtime: org.freedesktop.Platform
+    runtime-version: "25.08"
+    sdk: org.freedesktop.Sdk
+    bundles:
+      x86_64:
+        url: https://github.com/neural-smith/print-creator/releases/download/v0.5.26/PrintCreator-0.5.26-x86_64.flatpak
+        sha256: ba2caf3d351ef77814cf4f68f658eedec9840914850f8136ecf674cc1a2ad66e
+      aarch64:
+        url: https://github.com/neural-smith/print-creator/releases/download/v0.5.26/PrintCreator-0.5.26-aarch64.flatpak
+        sha256: b66676c6b61a8c5747112aa94b904debfa11197fbcae1826e873580e70afa7fe

@@ -1,0 +1,80 @@
+name: Update AetherPak config from release
+
+on:
+  repository_dispatch:
+    types: [update-aetherpak]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Update aetherpak.yaml with new bundle URLs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse dispatch payload
+        id: payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ github.event.client_payload.version }}"
+          X86_URL="${{ github.event.client_payload.x86_url }}"
+          X86_SHA="${{ github.event.client_payload.x86_sha256 }}"
+          ARM_URL="${{ github.event.client_payload.aarch64_url }}"
+          ARM_SHA="${{ github.event.client_payload.aarch64_sha256 }}"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "x86_url=${X86_URL}" >> "$GITHUB_OUTPUT"
+          echo "x86_sha256=${X86_SHA}" >> "$GITHUB_OUTPUT"
+          echo "aarch64_url=${ARM_URL}" >> "$GITHUB_OUTPUT"
+          echo "aarch64_sha256=${ARM_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Update aetherpak.yaml
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.payload.outputs.version }}"
+          X86_URL="${{ steps.payload.outputs.x86_url }}"
+          X86_SHA="${{ steps.payload.outputs.x86_sha256 }}"
+          ARM_URL="${{ steps.payload.outputs.aarch64_url }}"
+          ARM_SHA="${{ steps.payload.outputs.aarch64_sha256 }}"
+
+          # Extract the app-id from the URL filename (PrintCreator-X.Y.Z-arch.flatpak)
+          APP_ID="org.neural_smith.PrintCreator"
+
+          cat > aetherpak.yaml <<EOF
+# AetherPak multi-app configuration for neural-smith
+# https://aetherpak.org/
+#
+# Each entry here is an app published from this single repository.
+# Add future packages as new entries under `apps`.
+#
+# Print Creator is published as prebuilt Flatpak bundles from the
+# neural-smith/print-creator GitHub Releases. This file is automatically
+# updated by the print-creator release workflow via repository_dispatch.
+
+apps:
+  - id: ${APP_ID}
+    branch: stable
+    bundles:
+      x86_64:
+        url: ${X86_URL}
+        sha256: ${X86_SHA}
+      aarch64:
+        url: ${ARM_URL}
+        sha256: ${ARM_SHA}
+EOF
+
+      - name: Commit and push updated aetherpak.yaml
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add aetherpak.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Print Creator bundles to ${{ steps.payload.outputs.version }}"
+            git push origin main
+          fi

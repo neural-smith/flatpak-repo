@@ -1,0 +1,24 @@
+name: Publish Flatpaks
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flatpak-repo-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: aetherpak/actions/.github/workflows/publish.yml@v3
+    with:
+      config: aetherpak.yaml
+    secrets:
+      gpg-private-key: ${{ secrets.AETHERPAK_GPG_KEY }}

@@ -1,0 +1,87 @@
+# neural-smith Flatpak Repository
+
+Self-hosted Flatpak repository for neural-smith projects, powered by [AetherPak](https://aetherpak.org/).
+
+## What this is
+
+A single repository that publishes any number of Flatpak applications. Application blobs live in [GHCR](https://github.com/orgs/neural-smith/packages?repo_name=flatpak-repo) (OCI registry); the index, landing page, and `.flatpakref` files are served from GitHub Pages.
+
+## Current Packages
+
+| App | ID | Branch | Source |
+|-----|-----|--------|--------|
+| Print Creator | `org.neural_smith.PrintCreator` | `stable` | Prebuilt bundle from `neural-smith/print-creator` releases |
+
+## Installation
+
+Install Print Creator with automatic updates:
+
+```bash
+flatpak install --user https://neural-smith.github.io/flatpak-repo/org.neural_smith.PrintCreator.flatpakref
+```
+
+Or add the remote first:
+
+```bash
+flatpak remote-add --user --if-not-exists neural-smith \
+  https://neural-smith.github.io/flatpak-repo/neural-smith-flatpak-repo.flatpakrepo
+flatpak install --user neural-smith org.neural_smith.PrintCreator//stable
+flatpak update --user org.neural_smith.PrintCreator
+```
+
+## Adding a New Package
+
+1. Add an entry to `aetherpak.yaml` under `apps`:
+
+   For a prebuilt bundle (recommended when the app is built elsewhere):
+   ```yaml
+   - id: com.example.NewApp
+     branch: stable
+     remote_name: neural-smith
+     runtime: org.freedesktop.Platform
+     runtime-version: "25.08"
+     sdk: org.freedesktop.Sdk
+     bundles:
+       x86_64:
+         url: https://example.com/NewApp_x86_64.flatpak
+         sha256: <sha256-of-bundle>
+       aarch64:
+         url: https://example.com/NewApp_aarch64.flatpak
+         sha256: <sha256-of-bundle>
+   ```
+
+   For building from a Flatpak manifest in CI:
+   ```yaml
+   - id: com.example.NewApp
+     manifest: apps/com.example.NewApp/manifest.json
+     runtime: org.freedesktop.Platform
+     runtime-version: "25.08"
+     sdk: org.freedesktop.Sdk
+     arches: [x86_64, aarch64]
+     branch: stable
+   ```
+
+2. Push to `main` — the `publish.yml` workflow builds (or imports), pushes OCI layers to GHCR, and deploys the index to GitHub Pages automatically.
+
+## Publishing Pipeline
+
+```
+Tag release in print-creator
+    → CI builds Flatpak bundles (x86_64 + aarch64)
+    → GitHub Release created with assets
+    → notify-flatpak-repo sends repository_dispatch to flatpak-repo
+    → flatpak-repo updates aetherpak.yaml
+    → publish.yml builds/imports OCI layers → GHCR
+    → Generates index + landing page + .flatpakref → GitHub Pages
+```
+
+## Secrets
+
+- `AETHERPAK_GPG_KEY` — ASCII-armored GPG private key for signing images (set in repository Settings → Secrets and variables → Actions).
+- `FLATPAK_REPO_PAT` (on `neural-smith/print-creator`) — PAT with `repo` scope on `flatpak-repo`, used to send `repository_dispatch` on new releases.
+
+## Links
+
+- [Landing Page](https://neural-smith.github.io/flatpak-repo/)
+- [Install .flatpakref](https://neural-smith.github.io/flatpak-repo/org.neural_smith.PrintCreator.flatpakref)
+- [AetherPak Documentation](https://aetherpak.org/)
