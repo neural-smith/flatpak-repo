@@ -35,13 +35,10 @@ apps:
     runtime: org.freedesktop.Platform
     runtime-version: "25.08"
     sdk: org.freedesktop.Sdk
-    # NOTE: Bundle URLs and SHA256 hashes need to be filled in after the first
-    # Flatpak-enabled release is tagged in neural-smith/HyTail. Until then,
-    # this entry will cause the publish workflow to fail if URLs are invalid.
     bundles:
       x86_64:
-        url: https://github.com/neural-smith/HyTail/releases/download/VERSION/hytail-linux-x64.flatpak
-        sha256: REPLACE_WITH_X86_64_SHA256
+        url: https://github.com/neural-smith/HyTail/releases/download/v1.0.8/hytail-linux-x64.flatpak
+        sha256: 0957b512f75cb646ac6f6cbee86a391c9eb6f1fdc7b1c687fee5af4d3976b2a4
       aarch64:
-        url: https://github.com/neural-smith/HyTail/releases/download/VERSION/hytail-linux-aarch64.flatpak
+        url: https://github.com/neural-smith/HyTail/releases/download/v1.0.8/hytail-linux-aarch64.flatpak
         sha256: REPLACE_WITH_AARCH64_SHA256
