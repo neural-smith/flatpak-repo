@@ -39,6 +39,3 @@ apps:
       x86_64:
         url: https://github.com/neural-smith/HyTail/releases/download/v1.0.8/hytail-linux-x64.flatpak
         sha256: 0957b512f75cb646ac6f6cbee86a391c9eb6f1fdc7b1c687fee5af4d3976b2a4
-      aarch64:
-        url: https://github.com/neural-smith/HyTail/releases/download/v1.0.8/hytail-linux-aarch64.flatpak
-        sha256: REPLACE_WITH_AARCH64_SHA256
