@@ -2,7 +2,6 @@
 Title=HyTail
 Name=org.neural_smith.HyTail
 Branch=stable
-Url=oci+https://ghcr.io/neural-smith/flatpak-repo
+Url=https://github.com/neural-smith/HyTail/releases/download/v1.0.8/hytail-linux-x64.flatpak
 IsRuntime=false
-RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 SuggestRemoteName=neural-smith-flatpak-repo
