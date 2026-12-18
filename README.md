@@ -17,7 +17,7 @@ A single repository that publishes any number of Flatpak applications. Applicati
 Install Print Creator with automatic updates:
 
 ```bash
-flatpak install --user https://neural-smith.github.io/flatpak-repo/org.neural_smith.PrintCreator.flatpakref
+flatpak install --user https://neural-smith.github.io/flatpak-repo/refs/org.neural_smith.PrintCreator-stable.flatpakref
 ```
 
 Or add the remote first:
@@ -84,5 +84,5 @@ Tag release in print-creator
 ## Links
 
 - [Landing Page](https://neural-smith.github.io/flatpak-repo/)
-- [Install .flatpakref](https://neural-smith.github.io/flatpak-repo/org.neural_smith.PrintCreator.flatpakref)
+- [Install .flatpakref](https://neural-smith.github.io/flatpak-repo/refs/org.neural_smith.PrintCreator-stable.flatpakref)
 - [AetherPak Documentation](https://aetherpak.org/)
