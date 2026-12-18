@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   update:
-    name: Update aetherpak.yaml with new bundle URLs
+    name: Sync Print Creator manifest from print-creator release tag
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -19,62 +19,56 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          TAG="${{ github.event.client_payload.tag }}"
           VERSION="${{ github.event.client_payload.version }}"
-          X86_URL="${{ github.event.client_payload.x86_url }}"
-          X86_SHA="${{ github.event.client_payload.x86_sha256 }}"
-          ARM_URL="${{ github.event.client_payload.aarch64_url }}"
-          ARM_SHA="${{ github.event.client_payload.aarch64_sha256 }}"
-
+          if [[ -z "$TAG" ]]; then
+            echo "dispatch payload has no tag; print-creator release workflow must send client_payload.tag" >&2
+            exit 1
+          fi
+          VERSION="${VERSION:-${TAG#v}}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "x86_url=${X86_URL}" >> "$GITHUB_OUTPUT"
-          echo "x86_sha256=${X86_SHA}" >> "$GITHUB_OUTPUT"
-          echo "aarch64_url=${ARM_URL}" >> "$GITHUB_OUTPUT"
-          echo "aarch64_sha256=${ARM_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Update aetherpak.yaml
+      - name: Fetch manifest at tag and pin the release tarball
         shell: bash
+        env:
+          TAG: ${{ steps.payload.outputs.tag }}
         run: |
           set -euo pipefail
-          VERSION="${{ steps.payload.outputs.version }}"
-          X86_URL="${{ steps.payload.outputs.x86_url }}"
-          X86_SHA="${{ steps.payload.outputs.x86_sha256 }}"
-          ARM_URL="${{ steps.payload.outputs.aarch64_url }}"
-          ARM_SHA="${{ steps.payload.outputs.aarch64_sha256 }}"
+          DEST="apps/org.neural_smith.PrintCreator/manifest.json"
+          mkdir -p "$(dirname "$DEST")"
+          curl -fsSL \
+            "https://raw.githubusercontent.com/neural-smith/print-creator/${TAG}/packaging/flatpak/org.neural_smith.PrintCreator.json" \
+            -o "$DEST.tmp.json"
+          TARBALL_URL="https://github.com/neural-smith/print-creator/archive/refs/tags/${TAG}.tar.gz"
+          curl -fsSL "$TARBALL_URL" -o /tmp/print-creator-src.tar.gz
+          SHA256="$(sha256sum /tmp/print-creator-src.tar.gz | awk '{print $1}')"
+          python3 - "$DEST.tmp.json" "$DEST" "$TARBALL_URL" "$SHA256" <<'PY'
+          import json, pathlib, sys
+          src, dest, url, sha = sys.argv[1:5]
+          man = json.loads(pathlib.Path(src).read_text())
+          assert man["app-id"] == "org.neural_smith.PrintCreator", man.get("app-id")
+          first = man["modules"][0]["sources"][0]
+          assert first.get("type") == "dir", f"expected canonical dir source, got {first}"
+          man["modules"][0]["sources"][0] = {
+              "type": "archive",
+              "archive-type": "tar-gzip",
+              "url": url,
+              "sha256": sha,
+          }
+          pathlib.Path(dest).write_text(json.dumps(man, indent=1) + "\n")
+          print(f"pinned source: {url} sha256={sha}")
+          PY
+          rm -f "$DEST.tmp.json"
 
-          # Extract the app-id from the URL filename (PrintCreator-X.Y.Z-arch.flatpak)
-          APP_ID="org.neural_smith.PrintCreator"
-
-          cat > aetherpak.yaml <<EOF
-# AetherPak multi-app configuration for neural-smith
-# https://aetherpak.org/
-#
-# Each entry here is an app published from this single repository.
-# Add future packages as new entries under `apps`.
-#
-# Print Creator is published as prebuilt Flatpak bundles from the
-# neural-smith/print-creator GitHub Releases. This file is automatically
-# updated by the print-creator release workflow via repository_dispatch.
-
-apps:
-  - id: ${APP_ID}
-    branch: stable
-    bundles:
-      x86_64:
-        url: ${X86_URL}
-        sha256: ${X86_SHA}
-      aarch64:
-        url: ${ARM_URL}
-        sha256: ${ARM_SHA}
-EOF
-
-      - name: Commit and push updated aetherpak.yaml
+      - name: Commit and push updated manifest
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add aetherpak.yaml
+          git add apps/org.neural_smith.PrintCreator/manifest.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update Print Creator bundles to ${{ steps.payload.outputs.version }}"
+            git commit -m "chore: update Print Creator manifest to ${{ steps.payload.outputs.version }}"
             git push origin main
           fi

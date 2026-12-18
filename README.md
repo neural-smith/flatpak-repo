@@ -10,7 +10,7 @@ A single repository that publishes any number of Flatpak applications. Applicati
 
 | App | ID | Branch | Source |
 |-----|-----|--------|--------|
-| Print Creator | `org.neural_smith.PrintCreator` | `stable` | Prebuilt bundle from `neural-smith/print-creator` releases |
+| Print Creator | `org.neural_smith.PrintCreator` | `stable` | Built from source by AetherPak (manifest in `apps/org.neural_smith.PrintCreator/`, synced from `neural-smith/print-creator` release tags) |
 
 ## Installation
 
@@ -67,11 +67,12 @@ flatpak update --user org.neural_smith.PrintCreator
 
 ```
 Tag release in print-creator
-    → CI builds Flatpak bundles (x86_64 + aarch64)
-    → GitHub Release created with assets
-    → notify-flatpak-repo sends repository_dispatch to flatpak-repo
-    → flatpak-repo updates aetherpak.yaml
-    → publish.yml builds/imports OCI layers → GHCR
+    → CI builds release assets (incl. .flatpak bundles for manual installs)
+    → notify-flatpak-repo sends repository_dispatch {version, tag} to flatpak-repo
+    → update-aetherpak workflow fetches the canonical manifest at that tag,
+      pins the app source to that release's tarball, and commits it under apps/
+    → publish.yml builds from the manifest (x86_64 + aarch64), pushes signed
+      OCI layers → GHCR
     → Generates index + landing page + .flatpakref → GitHub Pages
 ```
 
