@@ -25,15 +25,18 @@
     "install -Dm644 packaging/flatpak/org.neural_smith.HyTail.desktop /app/share/applications/org.neural_smith.HyTail.desktop",
     "install -Dm644 packaging/flatpak/org.neural_smith.HyTail.metainfo.xml /app/share/metainfo/org.neural_smith.HyTail.metainfo.xml",
     "install -Dm644 packaging/flatpak/icons/org.neural_smith.HyTail.svg /app/share/icons/hicolor/scalable/apps/org.neural_smith.HyTail.svg",
+    "install -Dm644 packaging/flatpak/icons/org.neural_smith.HyTail-64.png /app/share/icons/hicolor/64x64/apps/org.neural_smith.HyTail.png",
+    "install -Dm644 packaging/flatpak/icons/org.neural_smith.HyTail-128.png /app/share/icons/hicolor/128x128/apps/org.neural_smith.HyTail.png",
     "install -Dm644 packaging/flatpak/icons/org.neural_smith.HyTail-256.png /app/share/icons/hicolor/256x256/apps/org.neural_smith.HyTail.png",
+    "install -Dm644 packaging/flatpak/icons/org.neural_smith.HyTail-512.png /app/share/icons/hicolor/512x512/apps/org.neural_smith.HyTail.png",
     "install -Dm644 LICENSE /app/share/licenses/org.neural_smith.HyTail/LICENSE"
    ],
    "sources": [
     {
      "type": "archive",
      "archive-type": "tar-gzip",
-     "url": "https://github.com/neural-smith/HyTail/archive/refs/tags/v2.1.2.tar.gz",
-     "sha256": "b92ac83c63bfc484e3619cdc71ce2abac0dabef7ffe260200c7942f2c11ee0b4"
+     "url": "https://github.com/neural-smith/HyTail/archive/refs/tags/v2.1.3.tar.gz",
+     "sha256": "65a713dbca8765bffc498647991e0f098aa701348e605fad9ce9deac976811d7"
     },
     {
      "type": "archive",
