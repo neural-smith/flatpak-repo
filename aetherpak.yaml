@@ -4,12 +4,14 @@
 # Each entry here is an app published from this single repository.
 # Add future packages as new entries under `apps`.
 #
-# Print Creator is built from source (manifest mode) by AetherPak from
-# the canonical manifest in neural-smith/print-creator
-# (packaging/flatpak/org.neural_smith.PrintCreator.json), synced into
-# apps/org.neural_smith.PrintCreator/manifest.json by the
-# update-aetherpak workflow on each print-creator release tag. The app
-# source in that synced copy is rewritten to the pinned release tarball.
+# Apps are built from source (manifest mode) by AetherPak from the
+# canonical manifest in each app's repository
+# (packaging/flatpak/<id>.json), synced into apps/<id>/manifest.json by the
+# update-aetherpak workflow on each release tag. The app source in that
+# synced copy is rewritten to the pinned release tarball.
+#
+# HyTail's entry below is added by that workflow on its first dispatch;
+# Print Creator was added by hand before the payload carried an app name.
 
 branding:
   logo_url: "https://avatars.githubusercontent.com/u/353122529?s=512&v=4"

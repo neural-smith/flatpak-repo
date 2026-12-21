@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   update:
-    name: Sync Print Creator manifest from print-creator release tag
+    name: Sync ${{ github.event.client_payload.app || 'PrintCreator' }} manifest from release tag
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -19,35 +19,48 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          APP="${{ github.event.client_payload.app }}"
+          # Dispatches from before the app field existed are Print Creator's.
+          APP="${APP:-PrintCreator}"
           TAG="${{ github.event.client_payload.tag }}"
           VERSION="${{ github.event.client_payload.version }}"
           if [[ -z "$TAG" ]]; then
-            echo "dispatch payload has no tag; print-creator release workflow must send client_payload.tag" >&2
+            echo 'dispatch payload has no tag; the release workflow must send client_payload.tag' >&2
             exit 1
           fi
+          case "$APP" in
+            PrintCreator) ID=org.neural_smith.PrintCreator; REPO=neural-smith/print-creator ;;
+            HyTail)       ID=org.neural_smith.HyTail;       REPO=neural-smith/HyTail ;;
+            *) echo "Unknown app in dispatch payload: $APP" >&2; exit 1 ;;
+          esac
           VERSION="${VERSION:-${TAG#v}}"
+          echo "id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "repo=${REPO}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Syncing ${ID} from ${REPO}@${TAG}"
 
       - name: Fetch manifest at tag and pin the release tarball
         shell: bash
         env:
+          ID: ${{ steps.payload.outputs.id }}
+          REPO: ${{ steps.payload.outputs.repo }}
           TAG: ${{ steps.payload.outputs.tag }}
         run: |
           set -euo pipefail
-          DEST="apps/org.neural_smith.PrintCreator/manifest.json"
+          DEST="apps/${ID}/manifest.json"
           mkdir -p "$(dirname "$DEST")"
           curl -fsSL \
-            "https://raw.githubusercontent.com/neural-smith/print-creator/${TAG}/packaging/flatpak/org.neural_smith.PrintCreator.json" \
+            "https://raw.githubusercontent.com/${REPO}/${TAG}/packaging/flatpak/${ID}.json" \
             -o "$DEST.tmp.json"
-          TARBALL_URL="https://github.com/neural-smith/print-creator/archive/refs/tags/${TAG}.tar.gz"
-          curl -fsSL "$TARBALL_URL" -o /tmp/print-creator-src.tar.gz
-          SHA256="$(sha256sum /tmp/print-creator-src.tar.gz | awk '{print $1}')"
-          python3 - "$DEST.tmp.json" "$DEST" "$TARBALL_URL" "$SHA256" <<'PY'
+          TARBALL_URL="https://github.com/${REPO}/archive/refs/tags/${TAG}.tar.gz"
+          curl -fsSL "$TARBALL_URL" -o /tmp/app-src.tar.gz
+          SHA256="$(sha256sum /tmp/app-src.tar.gz | awk '{print $1}')"
+          python3 - "$DEST.tmp.json" "$DEST" "$TARBALL_URL" "$SHA256" "$ID" <<'PY'
           import json, pathlib, sys
-          src, dest, url, sha = sys.argv[1:5]
+          src, dest, url, sha, app_id = sys.argv[1:6]
           man = json.loads(pathlib.Path(src).read_text())
-          assert man["app-id"] == "org.neural_smith.PrintCreator", man.get("app-id")
+          assert man["app-id"] == app_id, man.get("app-id")
           first = man["modules"][0]["sources"][0]
           assert first.get("type") == "dir", f"expected canonical dir source, got {first}"
           man["modules"][0]["sources"][0] = {
@@ -61,14 +74,39 @@ jobs:
           PY
           rm -f "$DEST.tmp.json"
 
+      - name: Enable the app in aetherpak.yaml
+        shell: bash
+        env:
+          ID: ${{ steps.payload.outputs.id }}
+        run: |
+          set -euo pipefail
+          if grep -q "id: ${ID}$" aetherpak.yaml; then
+            echo "${ID} is already listed."
+            exit 0
+          fi
+          cat >> aetherpak.yaml <<EOF
+            - id: ${ID}
+              manifest: apps/${ID}/manifest.json
+              branch: stable
+              remote_name: neural-smith
+              runtime: org.freedesktop.Platform
+              runtime-version: "26.08"
+              sdk: org.freedesktop.Sdk
+              arches: [x86_64, aarch64]
+          EOF
+          echo "Added ${ID} to aetherpak.yaml."
+
       - name: Commit and push updated manifest
         shell: bash
+        env:
+          ID: ${{ steps.payload.outputs.id }}
+          VERSION: ${{ steps.payload.outputs.version }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add apps/org.neural_smith.PrintCreator/manifest.json
+          git add apps aetherpak.yaml
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update Print Creator manifest to ${{ steps.payload.outputs.version }}"
+            git commit -m "chore: update ${ID} manifest to ${VERSION}"
             git push origin main
           fi

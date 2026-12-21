@@ -11,13 +11,15 @@ A single repository that publishes any number of Flatpak applications. Applicati
 | App | ID | Branch | Source |
 |-----|-----|--------|--------|
 | Print Creator | `org.neural_smith.PrintCreator` | `stable` | Built from source by AetherPak (manifest in `apps/org.neural_smith.PrintCreator/`, synced from `neural-smith/print-creator` release tags) |
+| HyTail | `org.neural_smith.HyTail` | `stable` | Built from source by AetherPak (manifest in `apps/org.neural_smith.HyTail/`, synced from `neural-smith/HyTail` release tags) |
 
 ## Installation
 
-Install Print Creator with automatic updates:
+Install Print Creator or HyTail with automatic updates:
 
 ```bash
 flatpak install --user https://neural-smith.github.io/flatpak-repo/refs/org.neural_smith.PrintCreator-stable.flatpakref
+flatpak install --user https://neural-smith.github.io/flatpak-repo/refs/org.neural_smith.HyTail-stable.flatpakref
 ```
 
 Or add the remote first:
@@ -66,11 +68,12 @@ flatpak update --user org.neural_smith.PrintCreator
 ## Publishing Pipeline
 
 ```
-Tag release in print-creator
-    → CI builds release assets (incl. .flatpak bundles for manual installs)
-    → notify-flatpak-repo sends repository_dispatch {version, tag} to flatpak-repo
-    → update-aetherpak workflow fetches the canonical manifest at that tag,
-      pins the app source to that release's tarball, and commits it under apps/
+Tag release in print-creator or HyTail
+    → the app's release workflow sends repository_dispatch
+      {app, version, tag} to flatpak-repo
+    → update-aetherpak fetches that app's canonical manifest at the tag,
+      pins the app source to the release tarball, commits it under apps/
+      and adds the aetherpak.yaml entry if it is the first dispatch
     → publish.yml builds from the manifest (x86_64 + aarch64), pushes signed
       OCI layers → GHCR
     → Generates index + landing page + .flatpakref → GitHub Pages
@@ -79,7 +82,7 @@ Tag release in print-creator
 ## Secrets
 
 - `AETHERPAK_GPG_KEY` — ASCII-armored GPG private key for signing images (set in repository Settings → Secrets and variables → Actions).
-- `FLATPAK_REPO_PAT` (on `neural-smith/print-creator`) — PAT with `repo` scope on `flatpak-repo`, used to send `repository_dispatch` on new releases.
+- `FLATPAK_REPO_PAT` (on `neural-smith/print-creator` and `neural-smith/HyTail`) — PAT with `repo` scope on `flatpak-repo`, used to send `repository_dispatch` on new releases.
 
 ## Links
 
