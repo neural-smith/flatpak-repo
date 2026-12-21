@@ -28,3 +28,11 @@ apps:
     runtime-version: "26.08"
     sdk: org.freedesktop.Sdk
     arches: [x86_64, aarch64]
+  - id: org.neural_smith.HyTail
+    manifest: apps/org.neural_smith.HyTail/manifest.json
+    branch: stable
+    remote_name: neural-smith
+    runtime: org.freedesktop.Platform
+    runtime-version: "26.08"
+    sdk: org.freedesktop.Sdk
+    arches: [x86_64, aarch64]
