@@ -35,8 +35,8 @@
     {
      "type": "archive",
      "archive-type": "tar-gzip",
-     "url": "https://github.com/neural-smith/print-creator/archive/refs/tags/v0.6.2.tar.gz",
-     "sha256": "339cdc0c5631dd110afd70df38edf2a3f6d23673b3b060ae5bea138f3b7166c6"
+     "url": "https://github.com/neural-smith/print-creator/archive/refs/tags/v0.6.3.tar.gz",
+     "sha256": "6c966a285bc5653d0396b4006ac878613fb3c5ae789cbddefd2300cbb948655a"
     },
     {
      "type": "archive",
