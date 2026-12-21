@@ -6,6 +6,17 @@ on:
     tags: ['v*']
   # Started by update-aetherpak after a manifest sync, and for manual retries.
   workflow_dispatch:
+    inputs:
+      app:
+        description: "Rebuild only this app id (blank = change detection)"
+        required: false
+        default: ""
+        type: string
+      force-all:
+        description: "Rebuild every app in the config"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -22,5 +33,10 @@ jobs:
     uses: aetherpak/actions/.github/workflows/publish.yml@v3
     with:
       config: aetherpak.yaml
+      # A dispatch has no commit diff to detect changes from, so name the
+      # app when one is given.
+      app: ${{ inputs.app || '' }}
+      force-all: ${{ inputs.force-all || false }}
+      workflow-path: .github/workflows/publish.yml
     secrets:
       gpg-private-key: ${{ secrets.AETHERPAK_GPG_KEY }}

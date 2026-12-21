@@ -117,10 +117,12 @@ jobs:
           fi
 
       # A push made with GITHUB_TOKEN does not trigger other workflows, so
-      # the publish is started here.
+      # the publish is started here. The app is named because a dispatch has
+      # no commit diff for the publish workflow's change detection.
       - name: Publish the new manifest
         if: steps.commit.outputs.pushed == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run publish.yml --ref main
+          ID: ${{ steps.payload.outputs.id }}
+        run: gh workflow run publish.yml --ref main -f app="$ID"
