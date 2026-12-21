@@ -35,8 +35,8 @@
     {
      "type": "archive",
      "archive-type": "tar-gzip",
-     "url": "https://github.com/neural-smith/HyTail/archive/refs/tags/v2.1.4.tar.gz",
-     "sha256": "f88b80f3a074323d43ceac9ba59755a816eed48513825b0b0b07e8185a2483e1"
+     "url": "https://github.com/neural-smith/HyTail/archive/refs/tags/v2.1.5.tar.gz",
+     "sha256": "dc29e1e4ac9c7a62370a10994043abb8b90642a27ae09c14ed510042a0c18ca8"
     },
     {
      "type": "archive",
