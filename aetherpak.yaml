@@ -1,5 +1,11 @@
-# AetherPak multi-app configuration for neural-smith
+# AetherPak multi-app configuration for Neural Smith
 # https://aetherpak.org/
+#
+# Identity of the published repository, as app catalogs show it:
+# the remote is neural-smith and the title is "Neural Smith".
+remote_name: neural-smith
+repo_title: "Neural Smith"
+repo_homepage: "https://neural-smith.github.io/flatpak-repo"
 #
 # Each entry here is an app published from this single repository.
 # Add future packages as new entries under `apps`.

@@ -1,6 +1,8 @@
-# neural-smith Flatpak Repository
+# Neural Smith Flatpak Repository
 
-Self-hosted Flatpak repository for neural-smith projects, powered by [AetherPak](https://aetherpak.org/).
+Self-hosted Flatpak repository for Neural Smith projects, powered by [AetherPak](https://aetherpak.org/).
+
+App catalogs show it as **Neural Smith** (remote name `neural-smith`, configured by `remote_name` and `repo_title` in `aetherpak.yaml`).
 
 ## What this is
 
@@ -26,7 +28,7 @@ Or add the remote first:
 
 ```bash
 flatpak remote-add --user --if-not-exists neural-smith \
-  https://neural-smith.github.io/flatpak-repo/neural-smith-flatpak-repo.flatpakrepo
+  https://neural-smith.github.io/flatpak-repo/neural-smith.flatpakrepo
 flatpak install --user neural-smith org.neural_smith.PrintCreator//stable
 flatpak update --user org.neural_smith.PrintCreator
 ```
@@ -82,7 +84,20 @@ Tag release in print-creator or HyTail
 ## Secrets
 
 - `AETHERPAK_GPG_KEY` — ASCII-armored GPG private key for signing images (set in repository Settings → Secrets and variables → Actions).
-- `FLATPAK_REPO_PAT` (on `neural-smith/print-creator` and `neural-smith/HyTail`) — PAT with `repo` scope on `flatpak-repo`, used to send `repository_dispatch` on new releases.
+- `FLATPAK_REPO_PAT` (organization secret, on `neural-smith/print-creator` and `neural-smith/HyTail`) — classic PAT with `repo` scope on `flatpak-repo`, used to send `repository_dispatch` on new releases.
+
+## Repository metadata
+
+`aetherpak.yaml` holds the published identity and the landing page branding:
+
+| Setting | Value |
+|---|---|
+| `remote_name` | `neural-smith` (remote, `.flatpakrepo` file name and refs) |
+| `repo_title` | `Neural Smith` (the name app catalogs show) |
+| `repo_homepage` | `https://neural-smith.github.io/flatpak-repo` |
+| `branding.logo_url` / `favicon_url` | the Neural Smith GitHub avatar |
+| `branding.accent_color` | `#1e1e2e` |
+| `branding.footer_text` | `© Neural Smith · Open-source tools` |
 
 ## Links
 
