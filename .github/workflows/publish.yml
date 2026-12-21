@@ -33,6 +33,9 @@ jobs:
     uses: aetherpak/actions/.github/workflows/publish.yml@v3
     with:
       config: aetherpak.yaml
+      # One short name for the remote, the .flatpakrepo file and the refs:
+      # neural-smith (not the default neural-smith-flatpak-repo).
+      remote-name: neural-smith
       # A dispatch has no commit diff to detect changes from, so name the
       # app when one is given.
       app: ${{ inputs.app || '' }}
